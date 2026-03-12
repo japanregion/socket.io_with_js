@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"
+        integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0" crossorigin="anonymous">
+
+        </script>
+    <style>
+        :root {
+            --bg: #0d0d0f;
+            --surface: #18181c;
+            --border: #2a2a32;
+            --accent: #7effa0;
+            --text: #e8e8f0;
+            --muted: #5a5a6e;
+            --font-ui: 'Space Grotesk', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-ui);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #app {
+            width: 480px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        h2 {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        #chat-window {
+            height: 320px;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #output p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            padding: 8px 12px;
+            background: #1f1f26;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+            margin-bottom: 8px;
+        }
+
+        #feedback {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-family: var(--font-mono);
+            min-height: 18px;
+        }
+
+        #input-row {
+            display: flex;
+            gap: 8px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.875rem;
+            padding: 8px 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        input#name {
+            width: 110px;
+            flex-shrink: 0;
+        }
+
+        input#message {
+            flex: 1;
+        }
+
+        #send {
+            background: var(--accent);
+            color: #0d0d0f;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        #send:hover {
+            opacity: 0.85;
+        }
+    </style>
+
+
+
+</head>
+
+<body>
+    ,<div id="app">
+        <h2>Websocket Lesson</h2>
+        <div id="Chat window">
+            <div id="output"></div>
+            <div id="feedback"></div>
+        </div>
+        <input type="text" placeholder="Name" id="name" />
+        <input type="text" placeholder="Message" id="message" />
+        <button id="send">send</button>
+
+    </div>
+
+    <script>
+        const socket = io();
+        const output = document.getElementById("output");
+        const message = document.getElementById("message");
+        const name = document.getElementById("name");
+        const send = document.getElementById("send");
+        const feedback = document.getElementById("feedback");
+        send.addEventListener('click', () => {
+            const data = {
+                name: name.value,
+                message: message.value
+            };
+            socket.emit("chat", data);
+            });
+            message.addEventListener("keypress", () => {
+                socket.emit("typing", name.value);
+            });
+            socket.on('chat', (data) => {
+                output.innerHTML += `<p> <strong>${data.name}</strong> :${data.message}</p>`;
+                // name.value = '';
+                message.value = '';
+                feedback.innerHTML = '';
+            });
+            socket.on('typing', (name) => {
+                feedback.innerHTML = `<p> <em>${name}</em>is typing... </p>`;
+                setTimeout(() => {
+                    feedback.innerHTML = '';
+                }, 5000)
+
+            });
+      
+    </script>
+
+
+</body>
+
+</html>
